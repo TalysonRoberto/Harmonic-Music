@@ -12,7 +12,7 @@ Ver: .planning/PROJECT.md (atualizado em 2026-07-13)
 Fase: 5 de 5 (Build e Entrega)
 Plano: 1 de 1 na fase atual
 Status: Em execução
-Última atividade: 2026-07-13 — Fases 1-4 implementadas e validadas no build web
+Última atividade: 2026-07-13 — Campo harmônico corrigido para triades; testes unitários passando; build web validado
 
 Progresso: [██████████░░] 80%
 
