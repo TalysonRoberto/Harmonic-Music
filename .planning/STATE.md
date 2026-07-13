@@ -9,12 +9,12 @@ Ver: .planning/PROJECT.md (atualizado em 2026-07-13)
 
 ## Posição Atual
 
-Fase: 1 de 5 (Motor Harmônico e Estrutura Base)
-Plano: 0 de 1 na fase atual
-Status: Pronto para planejar
-Última atividade: 2026-07-13 — Roadmap inicial criado
+Fase: 5 de 5 (Build e Entrega)
+Plano: 1 de 1 na fase atual
+Status: Em execução
+Última atividade: 2026-07-13 — Fases 1-4 implementadas e validadas no build web
 
-Progresso: [░░░░░░░░░░] 0%
+Progresso: [██████████░░] 80%
 
 ## Métricas de Performance
 
@@ -43,19 +43,21 @@ Decisões estão registradas na tabela de Decisões Chave do PROJECT.md.
 Decisões recentes que afetam o trabalho atual:
 
 - [Fase 1]: Uso do Tonal.js via APIs Key.majorKey() / Key.minorKey() para evitar cálculo manual de campo harmônico.
-- [Fase 2]: NativeWind 4 para estilização unificada entre web e Android.
+- [Fase 2]: StyleSheet puro do React Native em vez de NativeWind 4, que apresentou incompatibilidades no ambiente Windows/Expo 52.
 - [Fase 3]: AsyncStorage para persistência local no MVP, sem backend.
 
 ### Todos Pendentes
 
-Nenhum ainda.
+- [ ] Configurar EAS Build e gerar APK Android.
+- [ ] Testar o app instalado em dispositivo/emulador Android.
+- [ ] Verificar tamanho do APK (< 50 MB).
 
 ### Bloqueios/Preocupações
 
-Nenhum ainda.
+- NativeWind 4 removido; estilização mantida com StyleSheet puro. Sem impacto funcional.
 
 ## Continuidade de Sessão
 
 Última sessão: 2026-07-13
-Parou em: Roadmap e state inicial criados; pronto para iniciar o planejamento da Fase 1.
+Parou em: Build web validado; TypeScript sem erros; aguardando configuração do EAS Build para APK Android.
 Arquivo de retomada: Nenhum

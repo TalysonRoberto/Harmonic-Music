@@ -8,10 +8,10 @@
 
 ## Phases
 
-- [ ] **Phase 1: Motor Harmônico e Estrutura Base** — Cálculo correto e exibição funcional dos sete graus do campo harmônico em tempo real.
-- [ ] **Phase 2: UI/UX e Componentes Visuais** — Interface sofisticada, responsiva, com seletor, navegação, splash screen e tema dark mode.
-- [ ] **Phase 3: Biblioteca e Persistência** — Salvar, visualizar, recarregar e excluir campos harmônicos com persistência local confiável.
-- [ ] **Phase 4: Perfil e Integrações Nativas** — Perfil local com nome e foto, usando capacidades nativas do dispositivo.
+- [x] **Phase 1: Motor Harmônico e Estrutura Base** — Cálculo correto e exibição funcional dos sete graus do campo harmônico em tempo real.
+- [x] **Phase 2: UI/UX e Componentes Visuais** — Interface sofisticada, responsiva, com seletor, navegação, splash screen e tema dark mode.
+- [x] **Phase 3: Biblioteca e Persistência** — Salvar, visualizar, recarregar e excluir campos harmônicos com persistência local confiável.
+- [x] **Phase 4: Perfil e Integrações Nativas** — Perfil local com nome e foto, usando capacidades nativas do dispositivo.
 - [ ] **Phase 5: Build e Entrega** — Site responsivo e APK Android via EAS Build.
 
 ---
@@ -114,11 +114,19 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Motor Harmônico e Estrutura Base | 0/1 | Not started | - |
-| 2. UI/UX e Componentes Visuais | 0/1 | Not started | - |
-| 3. Biblioteca e Persistência | 0/1 | Not started | - |
-| 4. Perfil e Integrações Nativas | 0/1 | Not started | - |
-| 5. Build e Entrega | 0/1 | Not started | - |
+| 1. Motor Harmônico e Estrutura Base | 1/1 | Concluído | 2026-07-13 |
+| 2. UI/UX e Componentes Visuais | 1/1 | Concluído | 2026-07-13 |
+| 3. Biblioteca e Persistência | 1/1 | Concluído | 2026-07-13 |
+| 4. Perfil e Integrações Nativas | 1/1 | Concluído | 2026-07-13 |
+| 5. Build e Entrega | 0/1 | Em progresso | - |
+
+---
+
+## Notas de Execução
+
+- NativeWind 4 foi removido do projeto devido a incompatibilidades com Expo 52 / React Native 0.76 no ambiente Windows. A estilização foi reescrita com `StyleSheet` puro, preservando o visual dark mode com detalhes dourados/roxo.
+- A splash screen usa `lottie-react-native` no mobile e `@lottiefiles/dotlottie-react` na web, separadas por arquivos `.tsx` e `.web.tsx`.
+- O build web foi validado sem erros de TypeScript e sem erros críticos de bundling.
 
 ---
 *Roadmap created: 2026-07-13*
