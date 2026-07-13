@@ -1,0 +1,66 @@
+import React, { useEffect, useRef, useState } from "react";
+import { View, Text, StyleSheet } from "react-native";
+import LottieView from "lottie-react-native";
+import { COLORS } from "../../lib/theme";
+
+interface SplashAnimationProps {
+  onFinish: () => void;
+  duration?: number;
+}
+
+export function SplashAnimation({ onFinish, duration = 2500 }: SplashAnimationProps) {
+  const [isReady, setIsReady] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setIsReady(true);
+    timerRef.current = setTimeout(() => {
+      onFinish();
+    }, duration);
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [onFinish, duration]);
+
+  return (
+    <View style={styles.container}>
+      {isReady && (
+        <LottieView
+          source={require("../../assets/animations/splash.json")}
+          autoPlay
+          loop={false}
+          style={styles.animation}
+        />
+      )}
+      <Text style={styles.title}>HARMONIC</Text>
+      <Text style={styles.subtitle}>MUSIC</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: COLORS.dark900,
+    paddingHorizontal: 24,
+  },
+  animation: {
+    width: 220,
+    height: 220,
+  },
+  title: {
+    marginTop: 32,
+    fontSize: 30,
+    fontWeight: "700",
+    color: COLORS.goldLight,
+    letterSpacing: 6,
+  },
+  subtitle: {
+    fontSize: 12,
+    color: COLORS.purpleLight,
+    letterSpacing: 8,
+    marginTop: 4,
+  },
+});
