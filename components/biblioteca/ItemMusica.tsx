@@ -1,82 +1,181 @@
-import React from "react";
-import { TouchableOpacity, Text, View, StyleSheet } from "react-native";
-import { NOMES_NOTAS, SIMBOLOS_ACIDENTE } from "../../lib/musica";
-import { COLORS } from "../../lib/theme";
-import type { CampoHarmonicoSalvo } from "../../lib/types";
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  LayoutAnimation,
+  Platform,
+  UIManager,
+} from "react-native";
+import YoutubeIframe from "react-native-youtube-iframe";
+import { Header } from "../ui/Header";
+import { CampoHarmonico } from "../harmonico/CampoHarmonico";
+import { COLORS, SPACING, BORDER_RADIUS, FONTS } from "../../lib/theme";
+import { calcularCampoHarmonico, extrairVideoId } from "../../lib/musica";
+import type { Musica } from "../../lib/types";
 
 interface ItemMusicaProps {
-  item: CampoHarmonicoSalvo;
-  onPress: (item: CampoHarmonicoSalvo) => void;
+  musica: Musica;
   onExcluir: (id: string) => void;
+  onEditar: (musica: Musica) => void;
 }
 
-export function ItemMusica({ item, onPress, onExcluir }: ItemMusicaProps) {
-  const tonalidade = `${NOMES_NOTAS[item.nota]}${SIMBOLOS_ACIDENTE[item.acidente]} ${
-    item.modo === "maior" ? "Maior" : "Menor"
-  }`;
+if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
+export function ItemMusica({ musica, onExcluir, onEditar }: ItemMusicaProps) {
+  const [expandido, setExpandido] = useState(false);
+
+  const toggleExpandir = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setExpandido(!expandido);
+  };
+
+  const videoId = extrairVideoId(musica.link || "");
+  const acordes = calcularCampoHarmonico(musica.nota, musica.acidente, musica.modo);
 
   return (
-    <TouchableOpacity onPress={() => onPress(item)} style={styles.container}>
-      <View style={styles.info}>
-        <Text style={styles.nome}>{item.nomeMusica}</Text>
-        <Text style={styles.tonalidade}>{tonalidade}</Text>
-        {item.link ? (
-          <Text style={styles.link} numberOfLines={1}>
-            {item.link}
-          </Text>
-        ) : null}
-      </View>
-      <TouchableOpacity
-        onPress={() => onExcluir(item.id)}
-        style={styles.deleteButton}
-        accessibilityLabel="Excluir progressão"
-      >
-        <Text style={styles.deleteText}>Excluir</Text>
+    <View style={styles.container}>
+      <TouchableOpacity style={styles.header} onPress={toggleExpandir} activeOpacity={0.8}>
+        <View style={styles.info}>
+          <Text style={styles.nome}>{musica.nome}</Text>
+          <Text style={styles.tonalidade}>{musica.tonalidade}</Text>
+          {musica.link ? (
+            <Text style={styles.link} numberOfLines={1}>
+              {musica.link}
+            </Text>
+          ) : null}
+        </View>
+        <View style={styles.arrowContainer}>
+          <Text style={[styles.arrow, expandido && styles.arrowUp]}>⌄</Text>
+        </View>
       </TouchableOpacity>
-    </TouchableOpacity>
+
+      {expandido && (
+        <View style={styles.expandedContent}>
+          {videoId ? (
+            <View style={styles.videoContainer}>
+              <YoutubeIframe
+                height={200}
+                videoId={videoId}
+                play={false}
+                webViewStyle={styles.video}
+              />
+            </View>
+          ) : null}
+
+          <View style={styles.harmonicContainer}>
+            <CampoHarmonico acordes={acordes} />
+          </View>
+
+          <View style={styles.actions}>
+            <TouchableOpacity
+              style={[styles.actionButton, styles.editButton]}
+              onPress={() => onEditar(musica)}
+            >
+              <Text style={styles.editButtonText}>Editar</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.actionButton, styles.deleteButton]}
+              onPress={() => onExcluir(musica.id)}
+            >
+              <Text style={styles.deleteButtonText}>Excluir</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: 16,
-    marginBottom: 12,
-    padding: 16,
-    borderRadius: 16,
+    backgroundColor: COLORS.card,
+    borderRadius: BORDER_RADIUS.lg,
+    marginBottom: SPACING.lg,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.05)",
+  },
+  header: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.white8,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    justifyContent: "space-between",
+    padding: SPACING.lg,
   },
   info: {
     flex: 1,
   },
   nome: {
-    color: COLORS.white,
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: FONTS.bold,
+    color: COLORS.white,
+    marginBottom: 2,
   },
   tonalidade: {
-    color: COLORS.gold,
-    fontSize: 12,
-    marginTop: 2,
+    fontSize: 13,
+    color: COLORS.pink,
+    marginBottom: 2,
   },
   link: {
-    color: COLORS.white40,
-    fontSize: 11,
-    marginTop: 4,
+    fontSize: 12,
+    color: COLORS.gray500,
+  },
+  arrowContainer: {
+    width: 32,
+    height: 32,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  arrow: {
+    fontSize: 24,
+    color: COLORS.gray400,
+    lineHeight: 24,
+  },
+  arrowUp: {
+    transform: [{ rotate: "180deg" }],
+  },
+  expandedContent: {
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.lg,
+  },
+  videoContainer: {
+    borderRadius: BORDER_RADIUS.md,
+    overflow: "hidden",
+    marginBottom: SPACING.lg,
+  },
+  video: {
+    borderRadius: BORDER_RADIUS.md,
+  },
+  harmonicContainer: {
+    marginBottom: SPACING.lg,
+  },
+  actions: {
+    flexDirection: "row",
+    gap: SPACING.md,
+  },
+  actionButton: {
+    flex: 1,
+    paddingVertical: SPACING.md,
+    borderRadius: BORDER_RADIUS.md,
+    alignItems: "center",
+  },
+  editButton: {
+    backgroundColor: COLORS.cyan,
+  },
+  editButtonText: {
+    color: COLORS.white,
+    fontWeight: FONTS.bold,
+    fontSize: 14,
   },
   deleteButton: {
-    marginLeft: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: COLORS.red20,
+    backgroundColor: COLORS.pink,
   },
-  deleteText: {
-    color: COLORS.red,
-    fontSize: 11,
-    fontWeight: "600",
+  deleteButtonText: {
+    color: COLORS.white,
+    fontWeight: FONTS.bold,
+    fontSize: 14,
   },
 });

@@ -29,6 +29,9 @@
     "react-native-screens": "~4.4.0",
     "react-native-svg": "15.8.0",
     "react-native-web": "~0.19.13",
+    "react-native-web-webview": "^1.0.2",
+    "react-native-webview": "^13.12.5",
+    "react-native-youtube-iframe": "^2.4.1",
     "tonal": "^6.4.0"
   },
   "devDependencies": {

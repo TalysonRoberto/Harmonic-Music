@@ -122,3 +122,10 @@ export function notaValida(nota: Nota, acidente: Acidente): boolean {
   const pc = Note.get(nome);
   return pc !== null && pc.empty !== true;
 }
+
+export function extrairVideoId(link: string): string | null {
+  if (!link) return null;
+  const regex = /(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/;
+  const match = link.match(regex);
+  return match ? match[1] : null;
+}

@@ -1,29 +1,35 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { View, StyleSheet } from "react-native";
 import { SplashAnimation } from "../components/ui/SplashAnimation";
-import { inicializarStorage } from "../lib/storage";
+import { COLORS } from "../lib/theme";
 
 export default function RootLayout() {
-  const [carregando, setCarregando] = useState(true);
+  const [showSplash, setShowSplash] = useState(true);
 
-  useEffect(() => {
-    inicializarStorage().catch(() => {});
-  }, []);
-
-  if (carregando) {
+  if (showSplash) {
     return (
-      <SafeAreaProvider>
-        <SplashAnimation onFinish={() => setCarregando(false)} />
-      </SafeAreaProvider>
+      <SplashAnimation
+        onFinish={() => setShowSplash(false)}
+        duration={2500}
+      />
     );
   }
 
   return (
-    <SafeAreaProvider>
+    <View style={styles.container}>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false }} />
-    </SafeAreaProvider>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      </Stack>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+});

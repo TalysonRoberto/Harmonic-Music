@@ -1,6 +1,6 @@
 import React from "react";
-import { Text, View, StyleSheet } from "react-native";
-import { COLORS } from "../../lib/theme";
+import { View, Text, StyleSheet } from "react-native";
+import { COLORS, SPACING, BORDER_RADIUS, FONTS } from "../../lib/theme";
 import type { AcordeCampo } from "../../lib/types";
 
 interface CardAcordeProps {
@@ -9,7 +9,7 @@ interface CardAcordeProps {
 
 export function CardAcorde({ acorde }: CardAcordeProps) {
   return (
-    <View style={styles.card}>
+    <View style={styles.container}>
       <Text style={styles.grau}>{acorde.grau}</Text>
       <Text style={styles.cifra}>{acorde.cifra}</Text>
       <Text style={styles.qualidade}>{acorde.qualidade}</Text>
@@ -18,36 +18,32 @@ export function CardAcorde({ acorde }: CardAcordeProps) {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    margin: 8,
-    padding: 16,
-    borderRadius: 16,
+  container: {
+    backgroundColor: COLORS.card,
+    borderRadius: BORDER_RADIUS.lg,
+    paddingVertical: SPACING.lg,
+    paddingHorizontal: SPACING.md,
     alignItems: "center",
     justifyContent: "center",
-    minWidth: 80,
-    flex: 1,
-    backgroundColor: COLORS.white8,
+    minHeight: 100,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: "rgba(255,255,255,0.05)",
   },
   grau: {
-    color: COLORS.gold,
-    fontSize: 10,
-    fontWeight: "700",
-    textTransform: "uppercase",
-    letterSpacing: 2,
-    marginBottom: 4,
+    fontSize: 12,
+    fontWeight: FONTS.medium,
+    color: COLORS.cyan,
+    marginBottom: SPACING.xs,
   },
   cifra: {
+    fontSize: 26,
+    fontWeight: FONTS.bold,
     color: COLORS.white,
-    fontSize: 24,
-    fontWeight: "700",
-    textAlign: "center",
+    lineHeight: 32,
   },
   qualidade: {
-    color: COLORS.white50,
-    fontSize: 10,
-    marginTop: 4,
-    textAlign: "center",
+    fontSize: 11,
+    color: COLORS.gray400,
+    marginTop: SPACING.xs,
   },
 });

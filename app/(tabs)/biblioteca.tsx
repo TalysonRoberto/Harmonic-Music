@@ -1,21 +1,20 @@
-import React, { useCallback, useState } from "react";
-import { View, Text, FlatList, RefreshControl, StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useFocusEffect, useRouter } from "expo-router";
+import React, { useState, useCallback } from "react";
+import { View, Text, ScrollView, StyleSheet, Alert } from "react-native";
+import { useFocusEffect } from "expo-router";
+import { Header } from "../../components/ui/Header";
 import { ItemMusica } from "../../components/biblioteca/ItemMusica";
-import { WaveBackground } from "../../components/ui/WaveBackground";
-import { carregarProgressoes, excluirProgressao } from "../../lib/storage";
-import { COLORS } from "../../lib/theme";
-import type { CampoHarmonicoSalvo } from "../../lib/types";
+import { listarMusicas, excluirMusica } from "../../lib/storage";
+import { COLORS, SPACING, FONTS } from "../../lib/theme";
+import type { Musica } from "../../lib/types";
 
 export default function BibliotecaScreen() {
-  const router = useRouter();
-  const [progressoes, setProgressoes] = useState<CampoHarmonicoSalvo[]>([]);
-  const [refreshing, setRefreshing] = useState(false);
+  const [musicas, setMusicas] = useState<Musica[]>([]);
+  const [refreshHeader, setRefreshHeader] = useState(0);
 
   const carregar = useCallback(async () => {
-    const dados = await carregarProgressoes();
-    setProgressoes(dados);
+    const lista = await listarMusicas();
+    setMusicas(lista);
+    setRefreshHeader((prev) => prev + 1);
   }, []);
 
   useFocusEffect(
@@ -24,95 +23,81 @@ export default function BibliotecaScreen() {
     }, [carregar])
   );
 
-  async function handleRefresh() {
-    setRefreshing(true);
-    await carregar();
-    setRefreshing(false);
-  }
-
   async function handleExcluir(id: string) {
-    await excluirProgressao(id);
-    await carregar();
+    Alert.alert("Excluir", "Deseja remover esta música da biblioteca?", [
+      { text: "Cancelar", style: "cancel" },
+      {
+        text: "Excluir",
+        style: "destructive",
+        onPress: async () => {
+          await excluirMusica(id);
+          await carregar();
+        },
+      },
+    ]);
   }
 
-  function handlePress(item: CampoHarmonicoSalvo) {
-    router.push({
-      pathname: "/",
-      params: {
-        nota: item.nota,
-        acidente: item.acidente,
-        modo: item.modo,
-      },
-    });
+  function handleEditar(musica: Musica) {
+    // TODO: implementar edição em próxima iteração
+    Alert.alert("Editar", `Edição de "${musica.nome}" será implementada em breve.`);
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <WaveBackground />
-      <View style={styles.content}>
-        <Text style={styles.header}>Biblioteca</Text>
+    <View style={styles.container}>
+      <Header title="Biblioteca" key={refreshHeader} />
 
-        <FlatList
-          data={progressoes}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <ItemMusica item={item} onPress={handlePress} onExcluir={handleExcluir} />
-          )}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={COLORS.gold} />
-          }
-          ListEmptyComponent={
-            <View style={styles.empty}>
-              <Text style={styles.emptyText}>
-                Nenhuma progressão salva ainda.
-              </Text>
-              <Text style={styles.emptySubtext}>
-                Salve um campo harmônico na tela Home para vê-lo aqui.
-              </Text>
-            </View>
-          }
-          contentContainerStyle={styles.listContent}
-        />
-      </View>
-    </SafeAreaView>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {musicas.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyTitle}>Biblioteca vazia</Text>
+            <Text style={styles.emptyText}>
+              Salve campos harmônicos na tela Home para vê-los aqui.
+            </Text>
+          </View>
+        ) : (
+          musicas.map((musica) => (
+            <ItemMusica
+              key={musica.id}
+              musica={musica}
+              onExcluir={handleExcluir}
+              onEditar={handleEditar}
+            />
+          ))
+        )}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.dark900,
+    backgroundColor: COLORS.background,
   },
-  content: {
+  scrollContent: {
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.xxxl,
+  },
+  emptyContainer: {
     flex: 1,
-    zIndex: 10,
-  },
-  header: {
-    textAlign: "center",
-    color: COLORS.gold,
-    fontSize: 12,
-    textTransform: "uppercase",
-    letterSpacing: 4,
-    marginTop: 24,
-    marginBottom: 16,
-  },
-  listContent: {
-    paddingBottom: 32,
-  },
-  empty: {
-    marginTop: 80,
+    justifyContent: "center",
     alignItems: "center",
-    paddingHorizontal: 32,
+    paddingVertical: SPACING.xxxl * 2,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: FONTS.bold,
+    color: COLORS.white,
+    marginBottom: SPACING.sm,
   },
   emptyText: {
-    color: COLORS.white40,
-    textAlign: "center",
     fontSize: 14,
-  },
-  emptySubtext: {
-    color: COLORS.white30,
+    color: COLORS.gray500,
     textAlign: "center",
-    fontSize: 12,
-    marginTop: 8,
+    paddingHorizontal: SPACING.xxxl,
   },
 });

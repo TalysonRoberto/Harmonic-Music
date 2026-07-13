@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
-import { COLORS } from "../../lib/theme";
+import { COLORS, FONTS } from "../../lib/theme";
 
 interface SplashAnimationProps {
   onFinish: () => void;
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: COLORS.dark900,
+    backgroundColor: COLORS.background,
     paddingHorizontal: 24,
   },
   animation: {
@@ -53,13 +53,13 @@ const styles = StyleSheet.create({
   title: {
     marginTop: 32,
     fontSize: 30,
-    fontWeight: "700",
-    color: COLORS.goldLight,
+    fontWeight: FONTS.bold,
+    color: COLORS.cyan,
     letterSpacing: 6,
   },
   subtitle: {
     fontSize: 12,
-    color: COLORS.purpleLight,
+    color: COLORS.pink,
     letterSpacing: 8,
     marginTop: 4,
   },

@@ -1,12 +1,7 @@
 import React from "react";
-import { TouchableOpacity, Text, View, StyleSheet } from "react-native";
-import { COLORS } from "../../lib/theme";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { COLORS, SPACING, BORDER_RADIUS, FONTS } from "../../lib/theme";
 import type { Modo } from "../../lib/types";
-
-const OPCOES: { valor: Modo; label: string }[] = [
-  { valor: "maior", label: "Maior" },
-  { valor: "menor", label: "Menor" },
-];
 
 interface SeletorModoProps {
   modo: Modo;
@@ -16,19 +11,18 @@ interface SeletorModoProps {
 export function SeletorModo({ modo, onChange }: SeletorModoProps) {
   return (
     <View style={styles.container}>
-      {OPCOES.map((op) => {
-        const selecionada = op.valor === modo;
-        return (
-          <TouchableOpacity
-            key={op.valor}
-            onPress={() => onChange(op.valor)}
-            accessibilityLabel={`Modo ${op.label}`}
-            style={[styles.button, selecionada && styles.buttonSelected]}
-          >
-            <Text style={[styles.text, selecionada && styles.textSelected]}>{op.label}</Text>
-          </TouchableOpacity>
-        );
-      })}
+      <TouchableOpacity
+        style={[styles.button, modo === "maior" && styles.selected]}
+        onPress={() => onChange("maior")}
+      >
+        <Text style={[styles.text, modo === "maior" && styles.selectedText]}>M</Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={[styles.button, modo === "menor" && styles.selected]}
+        onPress={() => onChange("menor")}
+      >
+        <Text style={[styles.text, modo === "menor" && styles.selectedText]}>m</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -36,27 +30,25 @@ export function SeletorModo({ modo, onChange }: SeletorModoProps) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    justifyContent: "center",
-    gap: 12,
+    gap: SPACING.sm,
   },
   button: {
-    paddingHorizontal: 24,
-    paddingVertical: 8,
-    borderRadius: 9999,
-    borderWidth: 1,
-    borderColor: COLORS.white10,
-    backgroundColor: "transparent",
+    width: 40,
+    height: 40,
+    borderRadius: BORDER_RADIUS.md,
+    backgroundColor: COLORS.gray700,
+    justifyContent: "center",
+    alignItems: "center",
   },
-  buttonSelected: {
-    backgroundColor: COLORS.gold,
-    borderColor: COLORS.gold,
+  selected: {
+    backgroundColor: COLORS.cyan,
   },
   text: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: COLORS.white60,
+    fontSize: 18,
+    fontWeight: FONTS.bold,
+    color: COLORS.gray300,
   },
-  textSelected: {
-    color: COLORS.dark900,
+  selectedText: {
+    color: COLORS.white,
   },
 });

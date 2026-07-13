@@ -1,7 +1,7 @@
 import React from "react";
-import { TouchableOpacity, Text, View, StyleSheet } from "react-native";
-import { NOMES_NOTAS, NOTAS } from "../../lib/musica";
-import { COLORS } from "../../lib/theme";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { COLORS, SPACING, BORDER_RADIUS, FONTS } from "../../lib/theme";
+import { NOTAS, NOMES_NOTAS } from "../../lib/musica";
 import type { Nota } from "../../lib/types";
 
 interface SeletorNotaProps {
@@ -12,22 +12,18 @@ interface SeletorNotaProps {
 export function SeletorNota({ nota, onChange }: SeletorNotaProps) {
   return (
     <View style={styles.container}>
-      {NOTAS.map((n) => {
-        const selecionada = n === nota;
-        return (
-          <TouchableOpacity
-            key={n}
-            onPress={() => onChange(n)}
-            accessibilityLabel={`Nota ${NOMES_NOTAS[n]}`}
-            style={[styles.button, selecionada && styles.buttonSelected]}
-          >
-            <Text style={[styles.letter, selecionada && styles.textSelected]}>{n}</Text>
-            <Text style={[styles.label, selecionada && styles.labelSelected]}>
-              {NOMES_NOTAS[n]}
-            </Text>
-          </TouchableOpacity>
-        );
-      })}
+      {NOTAS.map((n) => (
+        <TouchableOpacity
+          key={n}
+          style={[styles.button, nota === n && styles.selected]}
+          onPress={() => onChange(n)}
+        >
+          <Text style={[styles.noteText, nota === n && styles.selectedText]}>{n}</Text>
+          <Text style={[styles.nameText, nota === n && styles.selectedNameText]}>
+            {NOMES_NOTAS[n].toUpperCase()}
+          </Text>
+        </TouchableOpacity>
+      ))}
     </View>
   );
 }
@@ -35,39 +31,34 @@ export function SeletorNota({ nota, onChange }: SeletorNotaProps) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
+    gap: SPACING.sm,
     justifyContent: "center",
-    alignItems: "flex-end",
-    gap: 8,
-    paddingHorizontal: 8,
   },
   button: {
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 9999,
-    width: 48,
+    width: 44,
     height: 56,
-    backgroundColor: COLORS.white10,
-    marginHorizontal: 4,
+    borderRadius: BORDER_RADIUS.md,
+    backgroundColor: COLORS.gray700,
+    justifyContent: "center",
+    alignItems: "center",
   },
-  buttonSelected: {
-    backgroundColor: COLORS.teal,
+  selected: {
+    backgroundColor: COLORS.cyan,
   },
-  letter: {
+  noteText: {
     fontSize: 18,
-    fontWeight: "700",
+    fontWeight: FONTS.bold,
+    color: COLORS.gray300,
+  },
+  selectedText: {
     color: COLORS.white,
   },
-  textSelected: {
-    color: COLORS.dark900,
-  },
-  label: {
+  nameText: {
     fontSize: 10,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
+    color: COLORS.gray500,
     marginTop: 2,
-    color: COLORS.white60,
   },
-  labelSelected: {
-    color: "rgba(11,11,15,0.8)",
+  selectedNameText: {
+    color: COLORS.gray100,
   },
 });

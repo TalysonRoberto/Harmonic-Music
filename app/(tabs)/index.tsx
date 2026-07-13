@@ -2,143 +2,144 @@ import React, { useState, useCallback } from "react";
 import {
   View,
   Text,
-  ScrollView,
   TouchableOpacity,
-  useWindowDimensions,
   StyleSheet,
+  ScrollView,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useFocusEffect } from "expo-router";
+import { Header } from "../../components/ui/Header";
+import { CampoHarmonico } from "../../components/harmonico/CampoHarmonico";
 import { SeletorNota } from "../../components/harmonico/SeletorNota";
 import { SeletorAcidente } from "../../components/harmonico/SeletorAcidente";
 import { SeletorModo } from "../../components/harmonico/SeletorModo";
-import { CampoHarmonico } from "../../components/harmonico/CampoHarmonico";
 import { ModalSalvar } from "../../components/biblioteca/ModalSalvar";
-import { WaveBackground } from "../../components/ui/WaveBackground";
-import { calcularCampoHarmonico } from "../../lib/musica";
-import { salvarProgressao } from "../../lib/storage";
-import { COLORS } from "../../lib/theme";
-import type { Nota, Acidente, Modo, CampoHarmonicoSalvo } from "../../lib/types";
+import { calcularCampoHarmonico, NOMES_NOTAS, SIMBOLOS_ACIDENTE } from "../../lib/musica";
+import { COLORS, SPACING, BORDER_RADIUS, FONTS } from "../../lib/theme";
+import type { Nota, Acidente, Modo } from "../../lib/types";
 
 export default function HomeScreen() {
-  const router = useRouter();
-  const params = useLocalSearchParams<{ nota?: string; acidente?: string; modo?: string }>();
-  const { width } = useWindowDimensions();
-  const isWeb = width > 768;
+  const [nota, setNota] = useState<Nota>("C");
+  const [acidente, setAcidente] = useState<Acidente>("natural");
+  const [modo, setModo] = useState<Modo>("maior");
+  const [modalVisible, setModalVisible] = useState(false);
+  const [refreshHeader, setRefreshHeader] = useState(0);
 
-  const notaInicial = (params.nota as Nota) ?? "C";
-  const acidenteInicial = (params.acidente as Acidente) ?? "natural";
-  const modoInicial = (params.modo as Modo) ?? "maior";
+  const campo = calcularCampoHarmonico(nota, acidente, modo);
 
-  const [nota, setNota] = useState<Nota>(notaInicial);
-  const [acidente, setAcidente] = useState<Acidente>(acidenteInicial);
-  const [modo, setModo] = useState<Modo>(modoInicial);
-  const [modalVisivel, setModalVisivel] = useState(false);
+  const tonalidade = `${NOMES_NOTAS[nota]}${SIMBOLOS_ACIDENTE[acidente]} ${modo === "maior" ? "Maior" : "Menor"}`;
 
-  const handleSalvar = useCallback(async (nomeMusica: string, link?: string) => {
-    const acordes = calcularCampoHarmonico(nota, acidente, modo);
-    const progressao: CampoHarmonicoSalvo = {
-      id: `${Date.now()}`,
-      nomeMusica,
-      link,
-      nota,
-      acidente,
-      modo,
-      acordes,
-      criadoEm: Date.now(),
-    };
-    await salvarProgressao(progressao);
-    setModalVisivel(false);
-  }, [nota, acidente, modo]);
+  useFocusEffect(
+    useCallback(() => {
+      setRefreshHeader((prev) => prev + 1);
+    }, [])
+  );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <WaveBackground />
+    <View style={styles.container}>
+      <Header title="Home" key={refreshHeader} />
+
       <ScrollView
         contentContainerStyle={styles.scrollContent}
-        style={styles.scroll}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.inner, isWeb && styles.innerWeb]}>
-          <Text style={styles.header}>Campo Harmônico</Text>
-
-          <View style={styles.section}>
-            <SeletorNota nota={nota} onChange={setNota} />
+        <TouchableOpacity
+          style={styles.saveButton}
+          onPress={() => setModalVisible(true)}
+        >
+          <Text style={styles.saveText}>Salvar Campo Harmônico</Text>
+          <View style={styles.saveIcon}>
+            <View style={styles.saveIconLine} />
+            <View style={styles.saveIconLineShort} />
           </View>
+        </TouchableOpacity>
 
-          <View style={styles.section}>
-            <SeletorAcidente acidente={acidente} onChange={setAcidente} />
-          </View>
-
-          <View style={styles.section}>
-            <SeletorModo modo={modo} onChange={setModo} />
-          </View>
-
-          <CampoHarmonico nota={nota} acidente={acidente} modo={modo} />
-
-          <TouchableOpacity
-            onPress={() => setModalVisivel(true)}
-            style={styles.saveButton}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.saveText}>Salvar campo harmônico</Text>
-          </TouchableOpacity>
+        <View style={styles.harmonicContainer}>
+          <CampoHarmonico acordes={campo} />
         </View>
       </ScrollView>
 
+      <View style={styles.selectorContainer}>
+        <View style={styles.selectorRow}>
+          <SeletorModo modo={modo} onChange={setModo} />
+          <SeletorAcidente acidente={acidente} onChange={setAcidente} />
+        </View>
+        <View style={styles.noteSelectorRow}>
+          <SeletorNota nota={nota} onChange={setNota} />
+        </View>
+      </View>
+
       <ModalSalvar
-        visivel={modalVisivel}
-        onSalvar={handleSalvar}
-        onCancelar={() => setModalVisivel(false)}
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+        nota={nota}
+        acidente={acidente}
+        modo={modo}
+        tonalidade={tonalidade}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.dark900,
-  },
-  scroll: {
-    flex: 1,
-    zIndex: 10,
+    backgroundColor: COLORS.background,
   },
   scrollContent: {
-    paddingBottom: 32,
-  },
-  inner: {
-    marginHorizontal: "auto",
-    width: "100%",
-  },
-  innerWeb: {
-    maxWidth: 672,
-  },
-  header: {
-    textAlign: "center",
-    color: COLORS.gold,
-    fontSize: 12,
-    textTransform: "uppercase",
-    letterSpacing: 4,
-    marginTop: 24,
-    marginBottom: 16,
-  },
-  section: {
-    marginBottom: 16,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.xxl,
   },
   saveButton: {
-    marginHorizontal: 24,
-    marginTop: 32,
-    paddingVertical: 16,
-    borderRadius: 16,
-    backgroundColor: COLORS.gold,
+    flexDirection: "row",
     alignItems: "center",
+    justifyContent: "flex-end",
+    marginBottom: SPACING.lg,
   },
   saveText: {
-    color: COLORS.dark900,
-    fontWeight: "700",
-    fontSize: 14,
-    textTransform: "uppercase",
-    letterSpacing: 1,
+    fontSize: 13,
+    color: COLORS.gray300,
+    marginRight: SPACING.sm,
+  },
+  saveIcon: {
+    width: 24,
+    height: 24,
+    borderWidth: 2,
+    borderColor: COLORS.gray300,
+    borderRadius: BORDER_RADIUS.sm,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  saveIconLine: {
+    width: 12,
+    height: 2,
+    backgroundColor: COLORS.gray300,
+    borderRadius: 1,
+  },
+  saveIconLineShort: {
+    width: 2,
+    height: 12,
+    backgroundColor: COLORS.gray300,
+    borderRadius: 1,
+    position: "absolute",
+  },
+  harmonicContainer: {
+    marginTop: SPACING.sm,
+  },
+  selectorContainer: {
+    backgroundColor: COLORS.background,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
+    paddingBottom: SPACING.xxl,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(255,255,255,0.05)",
+  },
+  selectorRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: SPACING.lg,
+  },
+  noteSelectorRow: {
+    justifyContent: "center",
   },
 });

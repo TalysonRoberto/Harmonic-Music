@@ -1,174 +1,218 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useCallback } from "react";
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
   Image,
-  ScrollView,
   StyleSheet,
+  ScrollView,
+  KeyboardAvoidingView,
+  Platform,
+  Alert,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
-import { WaveBackground } from "../../components/ui/WaveBackground";
-import { carregarPerfil, salvarPerfil } from "../../lib/storage";
-import { COLORS } from "../../lib/theme";
-import type { PerfilUsuario } from "../../lib/types";
+import { useFocusEffect } from "expo-router";
+import { Header } from "../../components/ui/Header";
+import { obterPerfil, salvarPerfil } from "../../lib/storage";
+import { COLORS, SPACING, BORDER_RADIUS, FONTS } from "../../lib/theme";
+import type { Perfil } from "../../lib/types";
 
 export default function PerfilScreen() {
   const [nome, setNome] = useState("");
-  const [fotoUri, setFotoUri] = useState<string | undefined>();
-  const [salvo, setSalvo] = useState(false);
+  const [foto, setFoto] = useState<string | null>(null);
+  const [refreshHeader, setRefreshHeader] = useState(0);
 
-  useEffect(() => {
-    carregarPerfil().then((perfil) => {
-      if (perfil) {
-        setNome(perfil.nome);
-        setFotoUri(perfil.fotoUri);
-      }
-    });
+  const carregar = useCallback(async () => {
+    const perfil = await obterPerfil();
+    if (perfil) {
+      setNome(perfil.nome || "");
+      setFoto(perfil.foto || null);
+    }
   }, []);
 
-  async function escolherFoto() {
-    const permissao = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permissao.granted) {
+  useFocusEffect(
+    useCallback(() => {
+      carregar();
+      setRefreshHeader((prev) => prev + 1);
+    }, [carregar])
+  );
+
+  async function handleEscolherFoto() {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== "granted") {
+      Alert.alert("Permissão necessária", "Precisamos acessar sua galeria para escolher uma foto.");
       return;
     }
 
-    const resultado = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: "images",
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.7,
+      base64: false,
     });
 
-    if (!resultado.canceled && resultado.assets[0]?.uri) {
-      setFotoUri(resultado.assets[0].uri);
-      setSalvo(false);
+    if (!result.canceled && result.assets.length > 0) {
+      setFoto(result.assets[0].uri);
     }
   }
 
   async function handleSalvar() {
-    await salvarPerfil({ nome: nome.trim(), fotoUri });
-    setSalvo(true);
-    setTimeout(() => setSalvo(false), 2000);
+    const perfil: Perfil = {
+      nome: nome.trim(),
+      foto: foto || undefined,
+    };
+    await salvarPerfil(perfil);
+    setRefreshHeader((prev) => prev + 1);
+    Alert.alert("Sucesso", "Perfil salvo com sucesso!");
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <WaveBackground />
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.header}>Perfil</Text>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      style={styles.container}
+    >
+      <Header title="Perfil" key={refreshHeader} />
 
-        <View style={styles.avatarSection}>
-          <TouchableOpacity onPress={escolherFoto} style={styles.avatar}>
-            {fotoUri ? (
-              <Image source={{ uri: fotoUri }} style={styles.avatarImage} />
-            ) : (
-              <Text style={styles.avatarPlaceholder}>🎵</Text>
-            )}
-          </TouchableOpacity>
-          <Text style={styles.avatarHint}>Toque para escolher uma foto</Text>
-        </View>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <TouchableOpacity style={styles.photoContainer} onPress={handleEscolherFoto}>
+          {foto ? (
+            <Image source={{ uri: foto }} style={styles.photo} />
+          ) : (
+            <View style={styles.photoPlaceholder}>
+              <Text style={styles.photoPlaceholderText}>?</Text>
+            </View>
+          )}
+          <View style={styles.cameraButton}>
+            <View style={styles.cameraInner} />
+          </View>
+        </TouchableOpacity>
 
-        <View style={styles.form}>
+        <Text style={styles.photoHint}>Toque para escolher uma foto</Text>
+
+        <View style={styles.field}>
           <Text style={styles.label}>Nome</Text>
           <TextInput
-            value={nome}
-            onChangeText={(text) => {
-              setNome(text);
-              setSalvo(false);
-            }}
-            placeholder="Seu nome"
-            placeholderTextColor={COLORS.white30}
             style={styles.input}
+            value={nome}
+            onChangeText={setNome}
+            placeholder="Seu nome"
+            placeholderTextColor={COLORS.gray500}
+            autoCapitalize="words"
           />
-
-          <TouchableOpacity onPress={handleSalvar} style={styles.saveButton} activeOpacity={0.8}>
-            <Text style={styles.saveText}>{salvo ? "Salvo!" : "Salvar alterações"}</Text>
-          </TouchableOpacity>
         </View>
+
+        <TouchableOpacity
+          style={[styles.saveButton, !nome.trim() && styles.saveButtonDisabled]}
+          onPress={handleSalvar}
+          disabled={!nome.trim()}
+        >
+          <Text style={styles.saveButtonText}>SALVAR ALTERAÇÃO</Text>
+        </TouchableOpacity>
       </ScrollView>
-    </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.dark900,
-  },
-  scroll: {
-    flex: 1,
-    zIndex: 10,
+    backgroundColor: COLORS.background,
   },
   scrollContent: {
-    paddingBottom: 32,
-  },
-  header: {
-    textAlign: "center",
-    color: COLORS.gold,
-    fontSize: 12,
-    textTransform: "uppercase",
-    letterSpacing: 4,
-    marginTop: 24,
-    marginBottom: 32,
-  },
-  avatarSection: {
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.xxxl,
+    paddingBottom: SPACING.xxxl,
     alignItems: "center",
-    marginBottom: 32,
   },
-  avatar: {
-    width: 128,
-    height: 128,
-    borderRadius: 64,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-    backgroundColor: COLORS.white8,
-    borderWidth: 2,
-    borderColor: "rgba(212,175,55,0.4)",
+  photoContainer: {
+    width: 140,
+    height: 140,
+    borderRadius: BORDER_RADIUS.full,
+    position: "relative",
+    marginBottom: SPACING.lg,
   },
-  avatarImage: {
+  photo: {
     width: "100%",
     height: "100%",
+    borderRadius: BORDER_RADIUS.full,
+    resizeMode: "cover",
   },
-  avatarPlaceholder: {
-    fontSize: 40,
+  photoPlaceholder: {
+    width: "100%",
+    height: "100%",
+    borderRadius: BORDER_RADIUS.full,
+    backgroundColor: COLORS.gray700,
+    justifyContent: "center",
+    alignItems: "center",
   },
-  avatarHint: {
-    color: COLORS.white50,
-    fontSize: 12,
-    marginTop: 12,
+  photoPlaceholderText: {
+    fontSize: 48,
+    color: COLORS.gray500,
+    fontWeight: FONTS.bold,
   },
-  form: {
-    paddingHorizontal: 24,
+  cameraButton: {
+    position: "absolute",
+    bottom: 0,
+    left: "50%",
+    marginLeft: -20,
+    width: 40,
+    height: 40,
+    borderRadius: BORDER_RADIUS.full,
+    backgroundColor: COLORS.pink,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 4,
+    borderColor: COLORS.background,
+  },
+  cameraInner: {
+    width: 16,
+    height: 16,
+    borderRadius: BORDER_RADIUS.full,
+    backgroundColor: COLORS.background,
+  },
+  photoHint: {
+    fontSize: 13,
+    color: COLORS.gray400,
+    marginBottom: SPACING.xxxl,
+  },
+  field: {
+    width: "100%",
+    marginBottom: SPACING.xxxl,
   },
   label: {
-    color: COLORS.white60,
-    fontSize: 12,
-    marginBottom: 4,
+    fontSize: 13,
+    color: COLORS.gray300,
+    marginBottom: SPACING.sm,
   },
   input: {
     width: "100%",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 12,
+    backgroundColor: COLORS.gray700,
+    borderRadius: BORDER_RADIUS.md,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.lg,
     color: COLORS.white,
-    backgroundColor: COLORS.white10,
-    marginBottom: 24,
+    fontSize: 15,
   },
   saveButton: {
-    paddingVertical: 16,
-    borderRadius: 16,
-    backgroundColor: COLORS.gold,
+    width: "100%",
+    backgroundColor: COLORS.cyan,
+    borderRadius: BORDER_RADIUS.lg,
+    paddingVertical: SPACING.lg,
     alignItems: "center",
+    marginTop: SPACING.xl,
   },
-  saveText: {
-    color: COLORS.dark900,
-    fontWeight: "700",
+  saveButtonDisabled: {
+    backgroundColor: COLORS.gray600,
+  },
+  saveButtonText: {
+    color: COLORS.white,
     fontSize: 14,
-    textTransform: "uppercase",
+    fontWeight: FONTS.bold,
     letterSpacing: 1,
   },
 });

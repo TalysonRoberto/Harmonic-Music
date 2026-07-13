@@ -1,33 +1,15 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { CampoHarmonicoSalvo, PerfilUsuario } from "./types";
+import type { Musica, Perfil } from "./types";
 
-const STORAGE_VERSION = 1;
 const PREFIX = "@harmonic:";
 const KEYS = {
-  version: `${PREFIX}version`,
-  progressoes: `${PREFIX}progressoes`,
+  musicas: `${PREFIX}musicas`,
   perfil: `${PREFIX}perfil`,
 };
 
-export async function inicializarStorage(): Promise<void> {
-  const versaoAtual = await AsyncStorage.getItem(KEYS.version);
-  if (versaoAtual === null) {
-    await AsyncStorage.setItem(KEYS.version, String(STORAGE_VERSION));
-    return;
-  }
-  if (Number(versaoAtual) < STORAGE_VERSION) {
-    await migrarStorage(Number(versaoAtual), STORAGE_VERSION);
-  }
-}
-
-async function migrarStorage(de: number, para: number): Promise<void> {
-  // Futuro: adicionar migrações conforme o schema evolui.
-  await AsyncStorage.setItem(KEYS.version, String(para));
-}
-
-export async function carregarProgressoes(): Promise<CampoHarmonicoSalvo[]> {
+export async function listarMusicas(): Promise<Musica[]> {
   try {
-    const raw = await AsyncStorage.getItem(KEYS.progressoes);
+    const raw = await AsyncStorage.getItem(KEYS.musicas);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
@@ -36,30 +18,28 @@ export async function carregarProgressoes(): Promise<CampoHarmonicoSalvo[]> {
   }
 }
 
-export async function salvarProgressao(
-  progressao: CampoHarmonicoSalvo
-): Promise<void> {
-  const progressoes = await carregarProgressoes();
-  progressoes.unshift(progressao);
-  await AsyncStorage.setItem(KEYS.progressoes, JSON.stringify(progressoes));
+export async function salvarMusica(musica: Musica): Promise<void> {
+  const musicas = await listarMusicas();
+  musicas.unshift(musica);
+  await AsyncStorage.setItem(KEYS.musicas, JSON.stringify(musicas));
 }
 
-export async function excluirProgressao(id: string): Promise<void> {
-  const progressoes = await carregarProgressoes();
-  const filtradas = progressoes.filter((p) => p.id !== id);
-  await AsyncStorage.setItem(KEYS.progressoes, JSON.stringify(filtradas));
+export async function excluirMusica(id: string): Promise<void> {
+  const musicas = await listarMusicas();
+  const filtradas = musicas.filter((m) => m.id !== id);
+  await AsyncStorage.setItem(KEYS.musicas, JSON.stringify(filtradas));
 }
 
-export async function carregarPerfil(): Promise<PerfilUsuario | null> {
+export async function obterPerfil(): Promise<Perfil | null> {
   try {
     const raw = await AsyncStorage.getItem(KEYS.perfil);
     if (!raw) return null;
-    return JSON.parse(raw) as PerfilUsuario;
+    return JSON.parse(raw) as Perfil;
   } catch {
     return null;
   }
 }
 
-export async function salvarPerfil(perfil: PerfilUsuario): Promise<void> {
+export async function salvarPerfil(perfil: Perfil): Promise<void> {
   await AsyncStorage.setItem(KEYS.perfil, JSON.stringify(perfil));
 }

@@ -8,18 +8,18 @@ export interface AcordeCampo {
   qualidade: string;
 }
 
-export interface CampoHarmonicoSalvo {
+export interface Musica {
   id: string;
-  nomeMusica: string;
+  nome: string;
+  tonalidade: string;
   link?: string;
   nota: Nota;
   acidente: Acidente;
   modo: Modo;
-  acordes: AcordeCampo[];
-  criadoEm: number;
+  dataCriacao: number;
 }
 
-export interface PerfilUsuario {
+export interface Perfil {
   nome: string;
-  fotoUri?: string;
+  foto?: string;
 }

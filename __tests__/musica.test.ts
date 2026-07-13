@@ -3,6 +3,7 @@ import {
   notaParaTonal,
   tonalParaExibicao,
   notaValida,
+  extrairVideoId,
 } from "../lib/musica";
 
 describe("notaParaTonal", () => {
@@ -73,5 +74,24 @@ describe("calcularCampoHarmonico", () => {
 
   it("retorna lista vazia para tonalidade inválida", () => {
     expect(calcularCampoHarmonico("E", "sustenido", "maior")).toEqual([]);
+  });
+});
+
+describe("extrairVideoId", () => {
+  it("extrai id de link padrão do YouTube", () => {
+    expect(extrairVideoId("https://www.youtube.com/watch?v=dQw4w9WgXcQ")).toBe("dQw4w9WgXcQ");
+  });
+
+  it("extrai id de link curto do youtu.be", () => {
+    expect(extrairVideoId("https://youtu.be/dQw4w9WgXcQ")).toBe("dQw4w9WgXcQ");
+  });
+
+  it("extrai id de link embed", () => {
+    expect(extrairVideoId("https://www.youtube.com/embed/dQw4w9WgXcQ")).toBe("dQw4w9WgXcQ");
+  });
+
+  it("retorna null para link inválido", () => {
+    expect(extrairVideoId("https://google.com")).toBeNull();
+    expect(extrairVideoId("")).toBeNull();
   });
 });
