@@ -1,4 +1,4 @@
-import { Key, Note } from "tonal";
+import { Key, Note, Interval } from "tonal";
 import type { Acidente, AcordeCampo, Modo, Nota } from "./types";
 
 export const NOTAS: Nota[] = ["C", "D", "E", "F", "G", "A", "B"];
@@ -28,22 +28,10 @@ export function notaParaTonal(nota: Nota, acidente: Acidente): string {
   return `${nota}${suffix[acidente]}`;
 }
 
-export function tonalParaExibicao(nota: string): string {
-  return nota
-    .replace(/C#/g, "C♯")
-    .replace(/Db/g, "D♭")
-    .replace(/D#/g, "D♯")
-    .replace(/Eb/g, "E♭")
-    .replace(/F#/g, "F♯")
-    .replace(/Gb/g, "G♭")
-    .replace(/G#/g, "G♯")
-    .replace(/Ab/g, "A♭")
-    .replace(/A#/g, "A♯")
-    .replace(/Bb/g, "B♭")
-    .replace(/E#/g, "E♯")
-    .replace(/Fb/g, "F♭")
-    .replace(/B#/g, "B♯")
-    .replace(/Cb/g, "C♭");
+export function tonalParaExibicao(cifra: string): string {
+  return cifra
+    .replace(/([A-G])b/g, "$1♭")
+    .replace(/([A-G])#/g, "$1♯");
 }
 
 export function calcularCampoHarmonico(
@@ -53,36 +41,83 @@ export function calcularCampoHarmonico(
 ): AcordeCampo[] {
   const tonal = notaParaTonal(nota, acidente);
 
+  if (!notaValida(nota, acidente)) {
+    return [];
+  }
+
   if (modo === "maior") {
-    const key = Key.majorKey(tonal);
-    if (!key || !key.chords || key.chords.length === 0) {
-      return [];
-    }
-    return key.chords.map((cifra, index) => ({
+    const escala = Key.majorKey(tonal).scale;
+    if (!escala || escala.length === 0) return [];
+    return escala.map((notaEscala, index) => ({
       grau: ["I", "II", "III", "IV", "V", "VI", "VII"][index],
-      cifra: tonalParaExibicao(cifra),
-      qualidade: qualidadeDoAcorde(cifra),
+      cifra: tonalParaExibicao(montarTriadeMaior(escala, index)),
+      qualidade: qualidadeTriadeMaior(index),
     }));
   }
 
-  const key = Key.minorKey(tonal);
-  if (!key || !key.natural || !key.natural.chords || key.natural.chords.length === 0) {
-    return [];
-  }
-  return key.natural.chords.map((cifra, index) => ({
+  const escala = Key.minorKey(tonal).natural.scale;
+  if (!escala || escala.length === 0) return [];
+  return escala.map((notaEscala, index) => ({
     grau: ["i", "ii", "iii", "iv", "v", "vi", "vii"][index],
-    cifra: tonalParaExibicao(cifra),
-    qualidade: qualidadeDoAcorde(cifra),
+    cifra: tonalParaExibicao(montarTriadeMenor(escala, index)),
+    qualidade: qualidadeTriadeMenor(index),
   }));
 }
 
-function qualidadeDoAcorde(cifra: string): string {
-  if (cifra.includes("dim") || cifra.includes("°")) return "Diminuto";
-  if (/m(?!aj)/.test(cifra)) return "Menor";
+function montarTriadeMaior(escala: readonly string[], grau: number): string {
+  const raiz = escala[grau];
+  const terca = escala[(grau + 2) % 7];
+  const quinta = escala[(grau + 4) % 7];
+  return cifraTriade(raiz, terca, quinta, "maior", grau);
+}
+
+function montarTriadeMenor(escala: readonly string[], grau: number): string {
+  const raiz = escala[grau];
+  const terca = escala[(grau + 2) % 7];
+  const quinta = escala[(grau + 4) % 7];
+  return cifraTriade(raiz, terca, quinta, "menor", grau);
+}
+
+function cifraTriade(
+  raiz: string,
+  terca: string,
+  quinta: string,
+  modo: "maior" | "menor",
+  grau: number
+): string {
+  const intervaloTerca = Interval.distance(raiz, terca);
+  const intervaloQuinta = Interval.distance(raiz, quinta);
+
+  const tercaMaior = intervaloTerca === "3M";
+  const tercaMenor = intervaloTerca === "3m";
+  const quintaJusta = intervaloQuinta === "5P";
+  const quintaDiminuta = intervaloQuinta === "5d";
+
+  let suffix = "";
+  if (tercaMaior && quintaJusta) suffix = "";
+  else if (tercaMenor && quintaJusta) suffix = "m";
+  else if (tercaMenor && quintaDiminuta) suffix = "dim";
+  else if (tercaMaior && quintaDiminuta) suffix = "dim";
+  else suffix = "";
+
+  return `${raiz}${suffix}`;
+}
+
+function qualidadeTriadeMaior(grau: number): string {
+  if (grau === 6) return "Diminuto";
+  if ([0, 3, 4].includes(grau)) return "Maior";
+  return "Menor";
+}
+
+function qualidadeTriadeMenor(grau: number): string {
+  if (grau === 1) return "Diminuto";
+  if ([0, 3, 4].includes(grau)) return "Menor";
   return "Maior";
 }
 
 export function notaValida(nota: Nota, acidente: Acidente): boolean {
+  if (acidente === "sustenido" && (nota === "E" || nota === "B")) return false;
+  if (acidente === "bemol" && (nota === "C" || nota === "F")) return false;
   const nome = notaParaTonal(nota, acidente);
   const pc = Note.get(nome);
   return pc !== null && pc.empty !== true;
