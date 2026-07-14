@@ -7,9 +7,8 @@ import {
   Image,
   StyleSheet,
   ScrollView,
-  KeyboardAvoidingView,
-  Platform,
   Alert,
+  Platform,
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { useFocusEffect } from "expo-router";
@@ -39,6 +38,11 @@ export default function PerfilScreen() {
   );
 
   async function handleEscolherFoto() {
+    if (Platform.OS === "web") {
+      escolherFotoWeb();
+      return;
+    }
+
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
       Alert.alert("Permissão necessária", "Precisamos acessar sua galeria para escolher uma foto.");
@@ -58,6 +62,23 @@ export default function PerfilScreen() {
     }
   }
 
+  function escolherFotoWeb() {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = (event) => {
+      const file = (event.target as HTMLInputElement).files?.[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setFoto(reader.result as string);
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+    input.click();
+  }
+
   async function handleSalvar() {
     const perfil: Perfil = {
       nome: nome.trim(),
@@ -69,17 +90,15 @@ export default function PerfilScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={styles.container}
-    >
+    <View style={styles.container}>
       <Header title="Perfil" key={refreshHeader} />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
-        <TouchableOpacity style={styles.photoContainer} onPress={handleEscolherFoto}>
+        <TouchableOpacity style={styles.photoContainer} onPress={handleEscolherFoto} activeOpacity={0.8}>
           {foto ? (
             <Image source={{ uri: foto }} style={styles.photo} />
           ) : (
@@ -114,7 +133,7 @@ export default function PerfilScreen() {
           <Text style={styles.saveButtonText}>SALVAR ALTERAÇÃO</Text>
         </TouchableOpacity>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
