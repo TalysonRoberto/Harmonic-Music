@@ -35,12 +35,13 @@
     "experiments": {
       "typedRoutes": true
     },
+    "owner": "talysonroberto05",
     "extra": {
       "router": {
         "origin": false
       },
       "eas": {
-        "projectId": "harmonic-music"
+        "projectId": "1d0da7b3-15bc-46e8-b6f3-4bdf338edf89"
       }
     }
   }
